@@ -1,0 +1,132 @@
+openapi: 3.0.3
+info:
+  title: BatPay Wallet API
+  description: >
+    RESTful API for managing BatPay wallet operations such as balance inquiry, top-up, and transfer.
+  version: 1.0.0
+  contact:
+    name: BatPay Developer Support
+    url: https://developer.batpay.id
+    email: support@batpay.id
+
+servers:
+  - url: https://api.batpay.id/v1
+    description: Production Server
+  - url: https://sandbox-api.batpay.id/v1
+    description: Sandbox Environment
+
+tags:
+  - name: Wallet
+    description: Operations related to user wallet
+  - name: Transaction
+    description: Wallet transactions (top-up, transfer, etc.)
+
+paths:
+  /wallets/{user_id}:
+    get:
+      tags: [Wallet]
+      summary: Get user wallet balance
+      description: Retrieve wallet balance and currency for a given user.
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "user_12345"
+      responses:
+        '200':
+          description: Successful balance retrieval
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user_id:
+                    type: string
+                    example: "user_12345"
+                  balance:
+                    type: number
+                    example: 500000
+                  currency:
+                    type: string
+                    example: "IDR"
+        '404':
+          description: Wallet not found
+
+  /wallets/{user_id}/topup:
+    post:
+      tags: [Wallet]
+      summary: Top-up wallet balance
+      description: Add funds to user wallet from payment source.
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "user_12345"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: number
+                  example: 100000
+                source:
+                  type: string
+                  example: "bank_transfer"
+      responses:
+        '201':
+          description: Top-up successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  transaction_id:
+                    type: string
+                    example: "txn_98765"
+                  new_balance:
+                    type: number
+                    example: 600000
+        '400':
+          description: Invalid request
+
+  /transactions:
+    get:
+      tags: [Transaction]
+      summary: List wallet transactions
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "user_12345"
+      responses:
+        '200':
+          description: Transaction list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    transaction_id:
+                      type: string
+                      example: "txn_001"
+                    type:
+                      type: string
+                      example: "topup"
+                    amount:
+                      type: number
+                      example: 100000
+                    created_at:
+                      type: string
+                      format: date-time
+                      example: "2025-11-06T10:00:00Z"
